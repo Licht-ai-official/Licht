@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Licht — The AI That Won't Answer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080808; --bg2: #0f0f0f; --bg3: #161616;
+    --text: #f0ede6; --muted: #5a5855; --accent: #ffffff;
+    --amber: #f5a623; --amber-dim: rgba(245,166,35,0.15);
+    --amber-glow: rgba(245,166,35,0.08);
+    --border: rgba(255,255,255,0.07); --border-amber: rgba(245,166,35,0.25);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; font-weight: 300; line-height: 1.7; overflow-x: hidden; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.2rem 3rem; display: flex; justify-content: space-between; align-items: center; background: rgba(8,8,8,0.9); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 0.6rem; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px 4px rgba(245,166,35,0.5); animation: pulse 2.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 12px 4px rgba(245,166,35,0.5); } 50% { box-shadow: 0 0 24px 8px rgba(245,166,35,0.2); } }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.3s; font-family: 'DM Mono', monospace; }
+  .nav-links a:hover { color: var(--amber); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8rem 2rem 5rem; position: relative; overflow: hidden; }
+  .hero-bg::before { content: ''; position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(245,166,35,0.04) 0%, transparent 65%); pointer-events: none; }
+  .hero-bg::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); pointer-events: none; }
+
+  /* LICHT WORDMARK — black and white only */
+  .licht-wordmark {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(5rem, 18vw, 14rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    position: relative;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.1s forwards;
+    user-select: none;
+  }
+  .i-dot { display: inline-block; position: relative; }
+  .i-dot::after {
+    content: '';
+    position: absolute;
+    top: 0.12em; left: 50%;
+    transform: translateX(-50%);
+    width: 0.1em; height: 0.1em;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 16px 4px rgba(255,255,255,0.5);
+  }
+
+  .hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 1s 0.3s forwards; }
+  .hero-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--accent); margin-bottom: 1.2rem; opacity: 0; animation: fadeUp 1s 0.5s forwards; }
+  .hero-title em { font-style: italic; color: var(--muted); }
+  .hero-sub { font-size: clamp(0.95rem, 1.8vw, 1.1rem); color: var(--muted); max-width: 480px; line-height: 1.85; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 1s 0.7s forwards; }
+  .hero-cta { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.85rem 2rem; border: 1px solid var(--border-amber); color: var(--amber); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; font-family: 'DM Mono', monospace; transition: all 0.3s; background: var(--amber-glow); cursor: pointer; opacity: 0; animation: fadeUp 1s 0.9s forwards; }
+  .hero-cta:hover { background: var(--amber-dim); border-color: var(--amber); }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* STATS */
+  .stats { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); }
+  .stat-item { background: var(--bg); padding: 3rem 2.5rem; text-align: center; position: relative; overflow: hidden; transition: background 0.3s; }
+  .stat-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--amber), transparent); opacity: 0; transition: opacity 0.3s; }
+  .stat-item:hover { background: var(--bg2); }
+  .stat-item:hover::before { opacity: 1; }
+  .stat-number { font-family: 'DM Serif Display', serif; font-size: clamp(2.8rem,5vw,4.5rem); color: var(--amber); line-height: 1; margin-bottom: 0.75rem; }
+  .stat-label { font-size: 0.82rem; color: var(--muted); line-height: 1.6; max-width: 180px; margin: 0 auto; }
+  .stat-source { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); opacity: 0.4; margin-top: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  section { padding: 8rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--amber); margin-bottom: 2.5rem; display: flex; align-items: center; gap: 1rem; }
+  .section-label::after { content: ''; flex:1; max-width: 50px; height: 1px; background: var(--border-amber); }
+  h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.8rem,3.5vw,3rem); line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 1.2rem; color: var(--accent); }
+  h2 em { font-style: italic; color: var(--muted); }
+  .lead { font-size: 1.05rem; color: var(--muted); max-width: 560px; line-height: 1.9; margin-bottom: 2rem; }
+
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); margin-top: 3.5rem; }
+  .problem-card { background: var(--bg2); padding: 2.2rem; transition: background 0.3s; }
+  .problem-card:hover { background: var(--bg3); }
+  .problem-card.full { grid-column: span 2; border-top: 1px solid var(--border-amber); }
+  .problem-card h3 { font-family: 'DM Serif Display', serif; font-size: 1.2rem; margin-bottom: 0.6rem; color: var(--text); }
+  .problem-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+  .card-num { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--amber); letter-spacing: 0.15em; margin-bottom: 0.75rem; }
+
+  .human-only { background: var(--amber-glow); border: 1px solid var(--border-amber); padding: 3rem; margin-top: 3.5rem; text-align: center; position: relative; overflow: hidden; }
+  .human-only::before { content: ''; position: absolute; top: -1px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+  .human-only h3 { font-family: 'DM Serif Display', serif; font-size: 1.7rem; color: var(--amber); margin-bottom: 0.9rem; }
+  .human-only p { color: var(--muted); font-size: 0.92rem; line-height: 1.85; max-width: 580px; margin: 0 auto; }
+
+  /* CHAT UI */
+  .chat-window {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 2.5rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .chat-header {
+    background: var(--bg3);
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .chat-dots { display: flex; gap: 6px; }
+  .chat-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+  .chat-title { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; margin-left: 0.5rem; }
+  .chat-status { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--amber); }
+  .chat-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  .chat-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .chat-msg { display: flex; flex-direction: column; gap: 0.25rem; max-width: 75%; }
+  .chat-msg.user { align-self: flex-end; align-items: flex-end; }
+  .chat-msg.licht { align-self: flex-start; align-items: flex-start; }
+
+  .chat-sender { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .chat-msg.user .chat-sender { color: var(--amber); }
+  .chat-msg.licht .chat-sender { color: var(--muted); }
+
+  .chat-bubble {
+    padding: 0.85rem 1.2rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .chat-msg.user .chat-bubble {
+    background: var(--amber-dim);
+    border: 1px solid var(--border-amber);
+    color: var(--text);
+    border-bottom-right-radius: 3px;
+  }
+  .chat-msg.licht .chat-bubble {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: rgba(255,255,255,0.55);
+    border-bottom-left-radius: 3px;
+  }
+
+  .chat-input-bar {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .chat-input-fake {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .chat-send-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--amber-glow);
+    border: 1px solid var(--border-amber);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--amber); font-size: 0.9rem; cursor: pointer;
+  }
+
+  .steps { margin-top: 2.5rem; }
+  .step { display: grid; grid-template-columns: 70px 1fr; gap: 2rem; padding: 2.2rem 0; border-bottom: 1px solid var(--border); align-items: start; }
+  .step:last-child { border-bottom: none; }
+  .step-num { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--amber); letter-spacing: 0.15em; padding-top: 0.3rem; }
+  .step-content h3 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--accent); margin-bottom: 0.4rem; }
+  .step-content p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+
+  .research-block { background: var(--bg2); border: 1px solid var(--border); padding: 2.8rem; margin-top: 2.5rem; }
+  .research-block h3 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--accent); margin-bottom: 0.3rem; }
+  .research-block .subtitle { font-style: italic; color: var(--amber); font-size: 0.88rem; margin-bottom: 1.5rem; display: block; }
+  .research-block p { color: var(--muted); font-size: 0.88rem; line-height: 1.85; margin-bottom: 1rem; }
+  .research-findings { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; margin-top: 2rem; background: var(--border); }
+  .finding { padding: 1.4rem; background: var(--bg3); }
+  .finding-q { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.5rem; line-height: 1.5; }
+  .finding-score { font-family: 'DM Serif Display', serif; font-size: 2.4rem; color: var(--amber); line-height: 1; }
+  .finding-score span { font-size: 0.9rem; color: var(--muted); font-family: 'Outfit', sans-serif; }
+
+  .founder-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 5rem; margin-top: 3.5rem; align-items: start; }
+  .founder-info h3 { font-family: 'DM Serif Display', serif; font-size: 1.9rem; color: var(--accent); margin-bottom: 0.1rem; }
+  .founder-info .name-sub { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--amber); letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+  .founder-info .title { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2rem; }
+  .founder-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { padding: 0.25rem 0.7rem; border: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .founder-story p { color: var(--muted); font-size: 0.92rem; line-height: 1.9; margin-bottom: 1.4rem; }
+  .founder-story p:last-child { margin-bottom: 0; }
+  .highlight { color: var(--text); border-left: 2px solid var(--amber); padding-left: 1.4rem; margin: 2rem 0; font-size: 1rem; line-height: 1.75; font-style: italic; font-family: 'DM Serif Display', serif; }
+
+  .contact-section { padding: 8rem 3rem; text-align: center; border-top: 1px solid var(--border); position: relative; overflow: hidden; }
+  .contact-section::before { content: ''; position: absolute; bottom: 0; left: 30%; right: 30%; height: 1px; background: linear-gradient(90deg, transparent, var(--amber), transparent); opacity: 0.4; }
+  .contact-section h2 { margin: 0 auto 1rem; max-width: 500px; }
+  .contact-section .lead { margin: 0 auto 3rem; }
+  .contact-inner { display: flex; justify-content: center; align-items: center; gap: 5rem; flex-wrap: wrap; }
+  .contact-link { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 2rem; border: 1px solid var(--border-amber); color: var(--amber); text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; transition: all 0.3s; background: var(--amber-glow); }
+  .contact-link:hover { background: var(--amber-dim); }
+  .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .qr-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; }
+
+  footer { padding: 2rem 3rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; } .nav-links { display: none; }
+    .stats { grid-template-columns: 1fr; }
+    section { padding: 5rem 1.5rem; }
+    .problem-grid { grid-template-columns: 1fr; } .problem-card.full { grid-column: span 1; }
+    .founder-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .research-findings { grid-template-columns: 1fr; }
+    .contact-section { padding: 5rem 1.5rem; }
+    .contact-inner { flex-direction: column; gap: 2.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .chat-msg { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo"><span class="logo-dot"></span>Licht</a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#founder">Founder</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="licht-wordmark">L<span class="i-dot">i</span>cht</div>
+  <p class="hero-eyebrow">Introducing Licht</p>
+  <h1 class="hero-title">The AI that<br><em>won't answer.</em></h1>
+  <p class="hero-sub">Every other AI gives you the answer. Licht gives you the question — until you can choose, truly, for yourself.</p>
+  <button class="hero-cta" onclick="document.getElementById('stats').scrollIntoView({behavior:'smooth'})">Follow the journey →</button>
+</section>
+
+<div class="stats" id="stats">
+  <div class="stat-item">
+    <div class="stat-number">92%</div>
+    <div class="stat-label">of young people say modern life is harder to navigate than ever</div>
+    <div class="stat-source">Survey · 30 high schoolers · 2025</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">30%</div>
+    <div class="stat-label">feel truly confident in their own choices</div>
+    <div class="stat-source">Survey · 30 high schoolers · 2025</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">0</div>
+    <div class="stat-label">AI products designed to build your autonomy, not replace it</div>
+    <div class="stat-source">Until now</div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="section-label">The Problem</div>
+  <h2>We outsourced our<br><em>thinking.</em></h2>
+  <p class="lead">As AI and social media provide all the answers, young people are losing the ability to truly choose for themselves. More choices, less confidence.</p>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="card-num">01 —</div>
+      <h3>The Dependency Loop</h3>
+      <p>Every time you ask AI for an answer, you practice outsourcing — not thinking. The more you rely on tools that decide for you, the less you trust your own judgment.</p>
+    </div>
+    <div class="problem-card">
+      <div class="card-num">02 —</div>
+      <h3>Hyper-Individualistic Society</h3>
+      <p>Choices multiplied. So did personal responsibility. When people choose without thinking deeply, regret accumulates. This is not a Japanese problem — it's a global one.</p>
+    </div>
+    <div class="problem-card">
+      <div class="card-num">03 —</div>
+      <h3>Invisible to Everyone</h3>
+      <p>Young people who resist SNS bans show they don't see the problem themselves. Worse, adults don't either — a young person using AI efficiently looks capable. AI has made "not thinking" look like talent.</p>
+    </div>
+    <div class="problem-card">
+      <div class="card-num">04 —</div>
+      <h3>Government Bans Won't Work</h3>
+      <p>Australia banned SNS for under-16s in 2025. Denmark, Spain, and the UK followed. Banning SNS solves nothing — the ability to think for yourself must be built, not enforced.</p>
+    </div>
+    <div class="problem-card full">
+      <div class="card-num">05 —</div>
+      <h3>AI Makes It Worse</h3>
+      <p>Current AI is optimized for engagement — fast, satisfying answers. The more you use it, the less you think. No existing AI is designed to build your autonomy. That's the gap Licht fills.</p>
+    </div>
+  </div>
+</section>
+
+<section id="solution">
+  <div class="section-label">The Solution</div>
+  <h2>Questions, not<br><em>answers.</em></h2>
+  <p class="lead">Licht is an AI that refuses to answer. Instead, it asks — helping you surface your own values, patterns, and clarity.</p>
+
+  <div class="human-only">
+    <h3>Only humans can truly choose.</h3>
+    <p>AI can process information and output optimal answers. But "what is right for my life" can only emerge from a person's own experience, emotion, and values. Licht doesn't replace that capacity — it trains it. The more you use Licht, the more you think for yourself.</p>
+  </div>
+
+  <div class="chat-window">
+    <div class="chat-header">
+      <div class="chat-dots"><span></span><span></span><span></span></div>
+      <span class="chat-title">Licht — your decision companion</span>
+      <div class="chat-status"><span class="chat-status-dot"></span>active</div>
+    </div>
+    <div class="chat-body">
+      <div class="chat-msg user">
+        <span class="chat-sender">You</span>
+        <div class="chat-bubble">I can't decide between a local university or studying abroad. What should I do?</div>
+      </div>
+      <div class="chat-msg licht">
+        <span class="chat-sender">Licht</span>
+        <div class="chat-bubble">What's making this feel hard to decide?</div>
+      </div>
+      <div class="chat-msg user">
+        <span class="chat-sender">You</span>
+        <div class="chat-bubble">I lean toward abroad... but I'm scared it's just for the image.</div>
+      </div>
+      <div class="chat-msg licht">
+        <span class="chat-sender">Licht</span>
+        <div class="chat-bubble">What would choosing abroad look like if nobody else knew about it?</div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <div class="chat-input-fake">Ask anything — Licht won't answer. It'll ask back.</div>
+      <div class="chat-send-btn">→</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01 —</div>
+      <div class="step-content">
+        <h3>You bring the question</h3>
+        <p>Any decision — big life choices or small daily ones. Career, relationships, study, habits. Licht works across all of it.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02 —</div>
+      <div class="step-content">
+        <h3>Licht asks back</h3>
+        <p>Instead of answering, Licht surfaces the question beneath your question. It never tells you what to do — it helps you understand why you're stuck.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03 —</div>
+      <div class="step-content">
+        <h3>Your values become visible</h3>
+        <p>Over time, Licht builds a map of your decision-making patterns — visualized in words and diagrams. Deep reflection accumulates. A judgment standard that is uniquely yours begins to form.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04 —</div>
+      <div class="step-content">
+        <h3>You move forward — without regret</h3>
+        <p>Decisions made from your own values, not external pressure. Confidence that grows every time you use it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="section-label">The Research</div>
+  <h2>Built on a<br><em>real question.</em></h2>
+  <p class="lead">Licht didn't start as a business idea. It started as a research question: why do we have more freedom than ever, yet feel more lost?</p>
+  <div class="research-block">
+    <h3>「自由が増えたのに、なぜ迷うのか」</h3>
+    <span class="subtitle">Why do we have more freedom, yet feel more lost?</span>
+    <p>This question drove a year of academic research at Seigakuin High School's GIC program, combining philosophy, religion, and behavioral science. The study surveyed 30 high schoolers across five dimensions of autonomy and decision-making.</p>
+    <p>The problem isn't that young people can't accept outcomes. It's that they struggle with the process of deciding in the first place. The solution isn't more information. It's rebuilding the muscle of choice.</p>
+    <div class="research-findings">
+      <div class="finding">
+        <div class="finding-q">Modern life is harder to navigate than before</div>
+        <div class="finding-score">4.6 <span>/ 5</span></div>
+      </div>
+      <div class="finding">
+        <div class="finding-q">I feel free right now</div>
+        <div class="finding-score">3.6 <span>/ 5</span></div>
+      </div>
+      <div class="finding">
+        <div class="finding-q">Having too many choices feels like a burden</div>
+        <div class="finding-score">3.9 <span>/ 5</span></div>
+      </div>
+      <div class="finding">
+        <div class="finding-q">I feel confident in my own judgment</div>
+        <div class="finding-score">2.2 <span>/ 5</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="founder">
+  <div class="section-label">The Founder</div>
+  <h2>Built by someone<br><em>who chose.</em></h2>
+  <div class="founder-grid">
+    <div class="founder-info">
+      <h3>新井理仁</h3>
+      <p class="name-sub">Rihito Arai</p>
+      <p class="title">Founder, Licht · High School Student</p>
+      <div class="founder-tags">
+        <span class="tag">Seigakuin GIC</span>
+        <span class="tag">NOVELINK</span>
+        <span class="tag">Numazu, Japan</span>
+      </div>
+    </div>
+    <div class="founder-story">
+      <p>Everything in my life has been decided by me. Enrolling in Seigakuin High School's Global Innovation Class, pursuing study abroad, aiming for global expansion, founding the student organization NOVELINK — not a single choice was made for me.</p>
+      <blockquote class="highlight">"Everyone has the environment to choose for themselves. But SNS and conventional AI quietly steal that opportunity. Without realizing it, the ability to choose fades away."</blockquote>
+      <p>Licht exists to take that ability back.</p>
+    </div>
+  </div>
+</section>
+
+<div class="contact-section" id="contact">
+  <div class="section-label" style="justify-content:center; margin-bottom:2rem;">Connect</div>
+  <h2>Follow the<br><em>build.</em></h2>
+  <p class="lead">Licht is in early development. Looking for engineers who want to build something that matters. Follow along — DM if you're in.</p>
+  <div class="contact-inner">
+    <a href="https://x.com/getlichtai?s=21" target="_blank" class="contact-link">DM on X →</a>
+    <div class="qr-wrap">
+      <div id="qrcode"></div>
+      <span class="qr-label">Scan to follow @GetlichtAi</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>© 2026 Licht. Tokyo, Japan.</span>
+  <span>Built by 新井理仁 (Rihito Arai)</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  new QRCode(document.getElementById("qrcode"), {
+    text: "https://x.com/getlichtai?s=21",
+    width: 120, height: 120,
+    colorDark: "#f5a623",
+    colorLight: "#0f0f0f",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
+</body>
+</html>
